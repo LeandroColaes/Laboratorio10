@@ -18,7 +18,10 @@ OBJDUMP = $(CROSS)-objdump
 
 # Arquivos
 LDS    = riscv.ld
+#SRC    = static.asm
 SRC    = riscv.asm
+#SRC    = increment.asm
+
 OBJ    = $(SRC:.asm=.o)
 ELF    = riscv.elf
 LST    = riscv.lst

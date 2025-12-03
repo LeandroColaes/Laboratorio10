@@ -31,16 +31,7 @@ module top #(parameter VGA_BITS = 4) (
   `endif
 
   // power-on reset
-  power_on_reset por(clk, reset);
-    
-  // microprocessor
-  riscvmulti cpu(clk, reset, addr, writedata, memwrite, readdata, mem_rstrb, mem_wmask);
 
-  // memory 
-  mem ram(clk, memwrite, addr, writedata, readdata, 'h200 + vaddr, vdata, mem_rstrb, mem_wmask, VGA_CLK);
-
-  // VGA controller
-  vga gpu(VGA_CLK, reset, VGA_HS, VGA_VS, VGA_DA, vaddr);
 
   // memory-mapped i/o
   wire isIO  = addr[8]; // 0x0000_0100
@@ -67,4 +58,15 @@ module top #(parameter VGA_BITS = 4) (
   assign VGA_B = VGA_DA ? {vbyte[1:0], fill} : 0;
   assign VGA_BLANK_N = 1'b1;
   assign VGA_SYNC_N  = 1'b0;
+
+  power_on_reset por(clk, reset);
+    
+  // microprocessor
+  riscvmulti cpu(clk, reset, addr, writedata, memwrite, readdata, mem_rstrb, mem_wmask);
+
+  // memory 
+  mem ram(clk, memwrite, addr, writedata, readdata, 'h200 + vaddr, vdata, isRAM & mem_rstrb, {4{isRAM}}&mem_wmask, VGA_CLK);
+
+  // VGA controller
+  vga gpu(VGA_CLK, reset, VGA_HS, VGA_VS, VGA_DA, vaddr);
 endmodule

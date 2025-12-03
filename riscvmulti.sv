@@ -31,15 +31,10 @@ module riscvmulti (
 	//Copia e Manipulado do Levy
 	//Loud 
 
-assign mem_wmask = {4{(state == STORE)}} & (
-    (funct3 == 3'b010) ? 4'b1111 : // SW (Store Word)
-    (funct3 == 3'b001) ? 4'b0011 : // SH (Store Half) - Assumindo alinhamento 0
-    (funct3 == 3'b000) ? 4'b0001 : // SB (Store Byte) - Assumindo alinhamento 0
-    4'b0000
-);
+assign mem_wmask = {4{(state == STORE)}} & STORE_wmask;
 
-	wire mem_byteAccess = (funct3 == 3'b000);
-	wire mem_halfwordAccess = (funct3 == 3'b001);
+	wire mem_byteAccess = (funct3[1:0] == 2'b00);
+	wire mem_halfwordAccess = (funct3[1:0] == 2'b01);
 	wire [31:0] loadstore_addr = rs1 + (isStore ? Simm : Iimm);
    wire [15:0] LOAD_halfword =
 	       loadstore_addr[1] ? ReadData[31:16] : ReadData[15:0];
